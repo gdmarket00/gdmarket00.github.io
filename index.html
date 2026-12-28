@@ -117,22 +117,35 @@
       font-size: 14px;
     }
 
-    /* 문자 주문 버튼 */
-    .sms-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      background: #ff3b30;
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 16px;
-      font-weight: 800;
-      padding: 18px;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px rgba(255, 59, 48, 0.35);
+    /* 하단 주문 버튼 (문자 반 + 카톡채널 반) */
+    .order-btns {
+      display: flex;
+      gap: 10px;
       margin-top: auto;
     }
-    .sms-btn:active { opacity: 0.88; }
+    .sms-btn, .kakao-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 17px 10px;
+      border-radius: 16px;
+    }
+    .sms-btn {
+      background: #ff3b30;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(255, 59, 48, 0.35);
+    }
+    .kakao-btn {
+      background: #fee500;
+      color: #191919;
+      box-shadow: 0 4px 16px rgba(254, 229, 0, 0.25);
+    }
+    .sms-btn:active, .kakao-btn:active { opacity: 0.88; }
   </style>
 </head>
 <body>
@@ -223,13 +236,18 @@
       <div class="notice-title">📢 공지</div>
       1. 원하는 상품을 모두 보신 뒤 한 번에 문자 주문해 주세요.<br>
       2. 방송 종료 후 5시간 이내 미입금 시 자동 취소됩니다.<br>
-      3. 문의 사항은 아래 문자 버튼으로 남겨주세요.
+      3. 문의 사항은 아래 문자/카톡 버튼으로 남겨주세요.
     </div>
 
-    <!-- 5. 휴대폰 번호 수정 (01012345678 부분) -->
-    <a class="sms-btn" href="sms:01012345678?body=성함:%0A상품명/수량:%0A배송지:">
-      📩 문자로 바로 주문하기
-    </a>
+    <!-- 5. 문자 반 + 카톡채널 반 버튼 -->
+    <div class="order-btns">
+      <a class="sms-btn" href="sms:01046848352?body=성함:%0A상품명/수량:%0A배송지:">
+        📩 문자 주문
+      </a>
+      <a class="kakao-btn" href="https://pf.kakao.com/_rduxen/chat" target="_blank">
+        💬 카톡 주문
+      </a>
+    </div>
   </div>
 
   <script>
