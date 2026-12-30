@@ -4,15 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>골든마켓 라이브 & 문자 주문</title>
-  <link rel="stylesheet" href="./style.css?v=1">
+  <link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
   <div class="container">
-    <!-- 1. 상단 로고 이미지 + 이름 -->
+  <!-- 1. 상단 로고 이미지 + 이름 + 문자 알림 버튼 -->
     <div class="header">
       <img class="brand-logo" src="./logo.png" alt="골든마켓 로고">
-      <h1>골든마켓</h1>
-      <p>구독·팔로우하고 라이브 방송에 입장하세요</p>
+      <div class="header-info">
+        <h1>골든마켓</h1>
+        <p>구독·팔로우하고 라이브 방송에 입장하세요</p>
+        <button type="button" class="notify-btn" onclick="openNotifyModal()">
+          🔔 문자 알림 받기
+        </button>
+      </div>
     </div>
 
     <!-- 2. 구독 & 팔로우 (메인 페이지) -->
@@ -65,7 +70,7 @@
               <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
             </svg>
           </div>
-          <span class="icon-label">골든마켓</span>
+          <span class="icon-label">골든마켓(준비중)</span>
         </a>
 
         <!-- 틱톡 1 라이브 -->
@@ -109,6 +114,37 @@
     </div>
   </div>
 
-  <script src="./app.js?v=1"></script>
+  <!-- 라이브 알림 신청 팝업 -->
+  <div id="notifyModal" class="modal-overlay" hidden>
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeNotifyModal()" aria-label="닫기">✕</button>
+      <h2>골든마켓 라이브 알림 받기</h2>
+      <p class="modal-desc">번호를 남겨주시면 라이브 방송 시작 및 이벤트 안내 문자를 보내드립니다.</p>
+
+      <form id="notifyForm" onsubmit="submitNotify(event)">
+        <div class="phone-wrap">
+          <span class="phone-prefix" aria-hidden="true">010-</span>
+          <input
+            type="tel"
+            id="notifyPhone"
+            placeholder="1234-5678"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            maxlength="9"
+            oninput="formatNotifyPhone(this)"
+            required
+          >
+        </div>
+        <label class="agree-label">
+          <input type="checkbox" id="notifyAgree" required>
+          <span>[필수] 골든마켓 라이브 방송 시작 및 광고성 정보 문자 수신·개인정보 수집에 동의합니다.</span>
+        </label>
+        <button type="submit" id="notifySubmitBtn" class="modal-submit">알림 신청하기</button>
+        <p id="notifyMsg" class="modal-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js?v=2"></script>
 </body>
 </html>
