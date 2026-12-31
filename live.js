@@ -69,13 +69,17 @@
       }
     }
 
-    if (labelEl) {
-      const baseName = item && typeof item.label === 'string' && item.label.trim()
+   if (labelEl) {
+      const rawName = item && typeof item.label === 'string' && item.label.trim()
         ? item.label.trim()
         : meta.defaultLabel;
-      const statusText = item && typeof item.status === 'string' && item.status.trim()
+      // 기존에 붙어 있던 (준비중) / (방송중) 제거해 중복 방지
+      const baseName = rawName.replace(/\s*\((준비중|방송중)\)\s*$/g, '').trim() || meta.defaultLabel;
+
+      const rawStatus = item && typeof item.status === 'string' && item.status.trim()
         ? item.status.trim()
         : '준비중';
+      const statusText = rawStatus.replace(/[()]/g, '').trim() || '준비중';
       const isLive = statusText === '방송중';
       const badgeClass = isLive ? 'live-state is-live' : 'live-state is-ready';
 
@@ -104,7 +108,7 @@
   }
 
   async function loadLiveStatus() {
-    if (!LIVE_API_URL || LIVE_API_URL.includes('여기에_배포_ID')) {
+    if (!LIVE_API_URL || LIVE_API_URL.includes('AKfycbxlphIiKeFG76JPQHy5gW0k')) {
       applyLiveItems([]);
       return;
     }

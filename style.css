@@ -103,35 +103,45 @@ body {
 }
 
 .icons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 14px 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 6px;
+  align-items: start;
 }
 
 .icon-item {
-  width: calc(33.333% - 8px);
-  min-width: 88px;
-  max-width: 132px;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-decoration: none;
   color: #eef2f7;
-  padding: 4px 2px;
+  padding: 2px 0;
 }
 
 .circle {
-  width: 62px;
-  height: 62px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 8px;
+  margin-bottom: 7px;
   background: #11141c;
-  transition: transform 0.15s ease;
+}
+
+.icon-label {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
 }
 
 .icon-item:hover .circle {
@@ -152,18 +162,6 @@ body {
   box-shadow: 0 0 14px rgba(255, 59, 63, 0.35);
 }
 
-.icon-label {
-  display: block;
-  width: 100%;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.25;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  word-break: keep-all;
-}
 
 .icon-sub {
   margin-top: 3px;
@@ -174,7 +172,7 @@ body {
 .live-state {
   display: inline-block;
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
 }
 
