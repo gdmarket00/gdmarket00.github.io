@@ -143,3 +143,13 @@
     init();
   }
 })();
+
+(function () {
+  const ua = navigator.userAgent || '';
+  const isTikTok = /TikTok|BytedanceWebview|musical_ly|trill/i.test(ua);
+  const notice = document.getElementById('tiktokNotice');
+
+  if (isTikTok && notice) {
+    notice.style.display = 'flex';
+  }
+})();
