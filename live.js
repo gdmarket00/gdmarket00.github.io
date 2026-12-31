@@ -69,11 +69,10 @@
       }
     }
 
-   if (labelEl) {
+    if (labelEl) {
       const rawName = item && typeof item.label === 'string' && item.label.trim()
         ? item.label.trim()
         : meta.defaultLabel;
-      // 기존에 붙어 있던 (준비중) / (방송중) 제거해 중복 방지
       const baseName = rawName.replace(/\s*\((준비중|방송중)\)\s*$/g, '').trim() || meta.defaultLabel;
 
       const rawStatus = item && typeof item.status === 'string' && item.status.trim()
@@ -131,8 +130,18 @@
     }
   }
 
+  function showTikTokNoticeIfNeeded() {
+    const ua = navigator.userAgent || '';
+    const isTikTok = /TikTok|BytedanceWebview|musical_ly|trill|Aweme|ByteLocale/i.test(ua);
+    const notice = document.getElementById('tiktokNotice');
+    if (isTikTok && notice) {
+      notice.style.display = 'flex';
+    }
+  }
+
   function init() {
     applyLiveItems([]);
+    showTikTokNoticeIfNeeded();
     loadLiveStatus();
     window.setInterval(loadLiveStatus, POLL_INTERVAL_MS);
   }
@@ -141,15 +150,5 @@
     document.addEventListener('DOMContentLoaded', init);
   } else {
     init();
-  }
-})();
-
-(function () {
-  const ua = navigator.userAgent || '';
-  const isTikTok = /TikTok|BytedanceWebview|musical_ly|trill/i.test(ua);
-  const notice = document.getElementById('tiktokNotice');
-
-  if (isTikTok && notice) {
-    notice.style.display = 'flex';
   }
 })();
