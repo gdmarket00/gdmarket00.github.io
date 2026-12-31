@@ -1,58 +1,141 @@
-(function() {
-  const LIVE_API_URL = 'https://script.google.com/macros/s/AKfycbxlphIiKeFG76JPQHy5gW0k_JC_rcdIflhXSKrh1DHUqnBGbX0N588IJwvxmZxcLT8/exec'; // 예: https://script.google.com/macros/s/.../exec
+(() => {
+  'use strict';
+
+  // 본인 Google Apps Script 웹 앱 배포 URL(/exec)로 교체하세요.
+  const LIVE_API_URL = 'https://script.google.com/macros/s/AKfycbxlphIiKeFG76JPQHy5gW0k_JC_rcdIflhXSKrh1DHUqnBGbX0N588IJwvxmZxcLT8/exec';
+  const POLL_INTERVAL_MS = 30000; // 30초 주기
+
+  const SLOTS = {
+    yt1: {
+      defaultLabel: '골든마켓',
+      defaultUrl: 'https://www.youtube.com/@골든마켓/live',
+    },
+    tt1: {
+      defaultLabel: '골든마켓5',
+      defaultUrl: 'https://www.tiktok.com/@user6613291388748/live',
+    },
+    tt2: {
+      defaultLabel: '골든마켓6',
+      defaultUrl: 'https://www.tiktok.com/@goldenmarket06/live',
+    },
+  };
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normalizeEnabled(val) {
+    if (val === false || val === 0 || val === 'false' || val === 'FALSE' || val === '0' || val === 'N') {
+      return false;
+    }
+    return true;
+  }
+
+  function getSlotContainer(slot, linkEl) {
+    if (linkEl && typeof linkEl.closest === 'function') {
+      const byClosest = linkEl.closest('[data-live-item]');
+      if (byClosest) return byClosest;
+    }
+    return document.querySelector(`[data-live-item="${slot}"]`);
+  }
+
+  function renderSlot(slot, item) {
+    const meta = SLOTS[slot];
+    if (!meta) return;
+
+    const linkEl = document.getElementById(`live-link-${slot}`);
+    const labelEl = document.getElementById(`live-label-${slot}`);
+    const containerEl = getSlotContainer(slot, linkEl);
+
+    const enabled = item && Object.prototype.hasOwnProperty.call(item, 'enabled')
+      ? normalizeEnabled(item.enabled)
+      : true;
+
+    if (containerEl) {
+      containerEl.style.display = enabled ? '' : 'none';
+    }
+    if (linkEl) {
+      linkEl.style.display = enabled ? '' : 'none';
+      const nextUrl = item && typeof item.url === 'string' && item.url.trim()
+        ? item.url.trim()
+        : meta.defaultUrl;
+      if (nextUrl) {
+        linkEl.setAttribute('href', nextUrl);
+      }
+    }
+
+    if (labelEl) {
+      const baseName = item && typeof item.label === 'string' && item.label.trim()
+        ? item.label.trim()
+        : meta.defaultLabel;
+      const statusText = item && typeof item.status === 'string' && item.status.trim()
+        ? item.status.trim()
+        : '준비중';
+      const isLive = statusText === '방송중';
+      const badgeClass = isLive ? 'live-state is-live' : 'live-state is-ready';
+
+      labelEl.innerHTML =
+        `${escapeHtml(baseName)}<br><span class="${badgeClass}">(${escapeHtml(statusText)})</span>`;
+    }
+  }
 
   function applyLiveItems(items) {
-    if (!Array.isArray(items)) return;
-
-    items.forEach(function(it) {
-      if (!it || !it.slot) return;
-      const linkEl = document.getElementById('live-link-' + it.slot);
-      const labelEl = document.getElementById('live-label-' + it.slot);
-      const itemWrap = linkEl ? linkEl.closest('[data-live-item]') : null;
-
-      if (labelEl && it.label) {
-        labelEl.textContent = it.label;
+    const map = {};
+    if (Array.isArray(items)) {
+      for (const item of items) {
+        if (item && item.slot) {
+          map[String(item.slot).trim()] = item;
+        }
       }
-      if (linkEl && it.url) {
-        linkEl.href = it.url;
-      }
-      if (itemWrap) {
-        itemWrap.style.display = it.enabled === false ? 'none' : '';
-      }
-      if (labelEl) {
-        labelEl.classList.toggle('is-live', it.status === '방송중');
-      }
+    }
+    Object.keys(SLOTS).forEach((slot) => {
+      renderSlot(slot, map[slot] || null);
     });
   }
 
-  function loadLiveStatus() {
-    if (!LIVE_API_URL || LIVE_API_URL.indexOf('http') !== 0) return;
-
-    fetch(LIVE_API_URL + '?action=live&_=' + Date.now(), { cache: 'no-store' })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data && data.ok && Array.isArray(data.items)) {
-          applyLiveItems(data.items);
-        }
-      })
-      .catch(function() {
-        const cbName = 'onGoldenLive_' + Date.now();
-        const script = document.createElement('script');
-        window[cbName] = function(data) {
-          try {
-            if (data && data.ok && Array.isArray(data.items)) {
-              applyLiveItems(data.items);
-            }
-          } finally {
-            delete window[cbName];
-            script.remove();
-          }
-        };
-        script.src = LIVE_API_URL + '?action=live&callback=' + cbName + '&_=' + Date.now();
-        document.body.appendChild(script);
-      });
+  function buildLiveApiUrl() {
+    const sep = LIVE_API_URL.includes('?') ? '&' : '?';
+    return `${LIVE_API_URL}${sep}action=live&_t=${Date.now()}`;
   }
 
-  loadLiveStatus();
-  setInterval(loadLiveStatus, 30000);
+  async function loadLiveStatus() {
+    if (!LIVE_API_URL || LIVE_API_URL.includes('여기에_배포_ID')) {
+      applyLiveItems([]);
+      return;
+    }
+
+    try {
+      const res = await fetch(buildLiveApiUrl(), {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const items = Array.isArray(data) ? data : (data && data.items);
+      if (Array.isArray(items)) {
+        applyLiveItems(items);
+      }
+    } catch (err) {
+      console.warn('[live.js] 방송 상태 조회 실패:', err);
+    }
+  }
+
+  function init() {
+    applyLiveItems([]);
+    loadLiveStatus();
+    window.setInterval(loadLiveStatus, POLL_INTERVAL_MS);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
