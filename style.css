@@ -38,11 +38,12 @@ body {
 .brand-logo {
   width: 68px;
   height: 68px;
-  border-radius: 16px;
+  border-radius: 50%; /* 원형 로고면 50%가 가장 깔끔 */
   object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #0b0d12;
+  border: none;
+  box-shadow: none;
+  background: transparent;
 }
 
 .header-info h1 {
